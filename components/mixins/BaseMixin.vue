@@ -61,26 +61,36 @@ export default{
                 address_zh: null,
                 address_cn: null,
                 address_en: null,
-                isEnable: null,
+                isEnable: false,
             }
         },
         languageCodeToName(code){
             if(code == "ZH")
-                return "中文繁體"
+                return "廣東話"
             else if(code == "CN")
-                return "中文簡體"
+                return "普通話"
             else if(code == "EN")
                 return "英文"
             else
                 return code
         },
         areaToName(code){
-            if(code == "KW&NT")
+            if(Array.isArray(code))
+                return code.map(item => this.areaToName(item)).join(", ")
+            if(code == "KL&NT")
                 return "九龍及新界"
             else if(code == "HK")
                 return "香港"
             else
                 return code
+        },
+        licenseToName(code, licenseList){
+            if(Array.isArray(code))
+                return code.map(item => this.licenseToName(item, licenseList)).join(", ")
+            if(licenseList == null)
+                return code
+            const license = licenseList.find(l => l.code === code)
+            return license != null && license.name_zh != null ? license.name_zh : code
         },
         isCurrentTokenValid(){
             var token = Cookies.get("admin-token")

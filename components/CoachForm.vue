@@ -141,8 +141,8 @@ export default{
             passwordError: "",
             isSetPassword: false,
             languageList: [
-                { name: "中文繁體", code: "ZH" },
-                { name: "中文簡體", code: "CN" },
+                { name: "廣東話", code: "ZH" },
+                { name: "普通話", code: "CN" },
                 { name: "英文", code: "EN" },
             ]
         }

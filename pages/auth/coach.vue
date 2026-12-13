@@ -16,6 +16,9 @@
         <template v-slot:item.price="{ item }">
             ${{showStripePrice(item.price)}}
         </template>
+        <template v-slot:item.license="{ item }">
+            {{licenseToName(item.license, licenseList)}}
+        </template>
         <template v-slot:item.area="{ item }">
             {{areaToName(item.area)}}
         </template>

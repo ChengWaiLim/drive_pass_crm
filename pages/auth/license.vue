@@ -67,7 +67,6 @@ export default{
         },
         copyLicense(item){
             var copied = Object.assign({}, item)
-            copied.name_cn = Array.isArray(item.name_cn) ? item.name_cn.slice() : []
             return copied
         },
         handleEdit(item){
