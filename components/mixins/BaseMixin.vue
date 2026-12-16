@@ -29,6 +29,9 @@ export default{
                 examAddress: [],
                 language: null,
                 price: null,
+                intro: null,
+                iconUrl: null,
+                licenseUrl: [],
                 isEnable: false,
                 createdDate: null,
             }
@@ -120,6 +123,8 @@ export default{
             });
         },
         showStripePrice(price){
+            if(price == null || price === "")
+                return ""
             return price/100
         },
     },

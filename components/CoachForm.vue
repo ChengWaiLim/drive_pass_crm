@@ -32,6 +32,19 @@
                     </v-col>
                 </v-row>
                 <v-row>
+                    <v-col cols="12">
+                        <v-textarea v-model="item.intro" hide-details label="簡介" outlined rows="3"></v-textarea>
+                    </v-col>
+                </v-row>
+                <v-row>
+                    <v-col cols="6">
+                        <v-text-field v-model="item.iconUrl" hide-details label="頭像網址" outlined></v-text-field>
+                    </v-col>
+                    <v-col cols="6">
+                        <v-combobox v-model="item.licenseUrl" multiple chips hide-details label="牌照圖片" outlined></v-combobox>
+                    </v-col>
+                </v-row>
+                <v-row>
                     <v-col cols="6">
                         <v-switch v-model="item.isEnable" hide-details label="啟用"></v-switch>
                     </v-col>

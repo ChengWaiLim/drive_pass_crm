@@ -25,6 +25,9 @@
         <template v-slot:item.language="{ item }">
             {{languageCodeToName(item.language)}}
         </template>
+        <template v-slot:item.licenseUrl="{ item }">
+            {{formatLicenseUrl(item.licenseUrl)}}
+        </template>
         <template v-slot:item.isEnable="{ item }">
             <span :class="item.isEnable ? 'text-success' : 'text-error'">{{item.isEnable ? '是' : '否'}}</span>
         </template>
@@ -79,7 +82,11 @@ export default{
         handleEdit(item){
             this.editDialogVisible = true
             this.editedItem = Object.assign({}, item)
-            this.editedItem.price = this.editedItem.price/100
+        },
+        formatLicenseUrl(licenseUrl){
+            if(!Array.isArray(licenseUrl))
+                return ""
+            return licenseUrl.join(", ")
         },
         handleCloseEdit(){
             this.editedItem = {}
@@ -89,7 +96,8 @@ export default{
             try{
                 this.checkCoachValid(this.editedItem)
                 this.editDialogVisible = false
-                this.editedItem.price = this.editedItem.price * 100
+                if(this.editedItem.price != null && this.editedItem.price !== "")
+                    this.editedItem.price = this.editedItem.price * 100
                 this.$nuxt.$loading.start()
                 var res = await BaseRequest.updateCoach(this.editedItem)
                 await this.init()
@@ -112,6 +120,8 @@ export default{
             this.alert(CoachError.text(code))
         },
         checkCoachValid(coach){
+            if(!Array.isArray(coach.licenseUrl))
+                coach.licenseUrl = []
             if(coach.coachName == null || String(coach.coachName).trim() == "")
                 throw new Error(CoachError.COACH_NAME_INVALID)
             else if(coach.isSetPassword && (coach.password == null || String(coach.password).length < 6))
@@ -141,7 +151,8 @@ export default{
             try{
                 this.checkCoachValid(this.newItem)
                 this.newDialogVisible = false
-                this.newItem.price = this.newItem.price * 100
+                if(this.newItem.price != null && this.newItem.price !== "")
+                    this.newItem.price = this.newItem.price * 100
                 this.$nuxt.$loading.start()
                 var res = await BaseRequest.addCoach(this.newItem)
                 await this.init()
@@ -209,6 +220,21 @@ export default{
                     filterable: true,
                     value: 'language',
                 },
+                // {
+                //     text: '簡介',
+                //     filterable: true,
+                //     value: 'intro',
+                // },
+                // {
+                //     text: '頭像網址',
+                //     filterable: true,
+                //     value: 'iconUrl',
+                // },
+                // {
+                //     text: '牌照圖片',
+                //     filterable: true,
+                //     value: 'licenseUrl',
+                // },
                 {
                     text: '啟用',
                     filterable: true,
