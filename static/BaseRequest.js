@@ -104,6 +104,15 @@ class BaseRequest {
         var res = await axios.post(serverUrl + "/admin/examAddress", parameters)
         return BaseRequest.result(res)
     }
+    static async uploadImage(file){
+        var formData = new FormData()
+        formData.append("file", file)
+        var res = await axios.post(serverUrl + "/admin/uploadImage", formData)
+        var data = BaseRequest.result(res)
+        if(data != null && data.path != null)
+            return data.path
+        return data
+    }
 }
 
 BaseRequest.areaAllKey = "BaseRequest_areaAll"

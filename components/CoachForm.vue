@@ -38,10 +38,10 @@
                 </v-row>
                 <v-row>
                     <v-col cols="6">
-                        <v-text-field v-model="item.iconUrl" hide-details label="頭像網址" outlined></v-text-field>
+                        <image-upload v-model="item.iconUrl" label="頭像"></image-upload>
                     </v-col>
                     <v-col cols="6">
-                        <v-combobox v-model="item.licenseUrl" multiple chips hide-details label="牌照圖片" outlined></v-combobox>
+                        <image-upload v-model="item.licenseUrl" label="牌照圖片" multiple></image-upload>
                     </v-col>
                 </v-row>
                 <v-row>
