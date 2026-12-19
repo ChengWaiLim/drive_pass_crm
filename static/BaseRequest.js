@@ -5,9 +5,18 @@ import RequestError from "@/static/RequestError"
 
 var serverUrl = store().state.serverUrl
 axios.defaults.headers = {
-    "Api-Key": "4BiuoxcKJ0iiK0zfXbtXzILlvHCTKrgW",
-    "token": Cookies.get("admin-token") || null
+    "Api-Key": "4BiuoxcKJ0iiK0zfXbtXzILlvHCTKrgW"
 }
+axios.interceptors.request.use(function(config){
+    if(config.headers == null)
+        config.headers = {}
+    var token = Cookies.get("admin-token")
+    if(token != null && token != "" && token != "null")
+        config.headers["Authorization"] = "Bearer " + token
+    else
+        delete config.headers["Authorization"]
+    return config
+})
 class BaseRequest {
     static result(res){
         if(res.data.code != 0)
@@ -15,7 +24,7 @@ class BaseRequest {
         return res.data.data
     }
     static async login(account, password) {
-        var res = await axios.post(serverUrl + "/unauth/login", {"account": account, "password": password})
+        var res = await axios.post(serverUrl + "/unauth/admin/login", {"account": account, "password": password})
         return BaseRequest.result(res)
     }
     static getLocalStorage(key){
