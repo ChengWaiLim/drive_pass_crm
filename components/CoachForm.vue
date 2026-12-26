@@ -38,10 +38,25 @@
                 </v-row>
                 <v-row>
                     <v-col cols="6">
-                        <image-upload v-model="item.iconUrl" label="頭像"></image-upload>
+                        <image-upload
+                            v-model="item.iconUrl"
+                            label="頭像"
+                            :owner-id="item.ID || ''"
+                            :upload-fn="uploadCoachFile"
+                            :pending-files.sync="pendingIconFiles"
+                            @uploading="onIconUploading"
+                        ></image-upload>
                     </v-col>
                     <v-col cols="6">
-                        <image-upload v-model="item.licenseUrl" label="牌照圖片" multiple></image-upload>
+                        <image-upload
+                            v-model="item.licenseUrl"
+                            label="牌照圖片"
+                            multiple
+                            :owner-id="item.ID || ''"
+                            :upload-fn="uploadCoachFile"
+                            :pending-files.sync="pendingLicenseFiles"
+                            @uploading="onLicenseUploading"
+                        ></image-upload>
                     </v-col>
                 </v-row>
                 <v-row>
@@ -68,14 +83,15 @@
             </v-container>
             <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn color="blue darken-1" text @click="handleCloseEdit">取消</v-btn>
-                <v-btn color="green darken-1" text @click="handleConfirmEdit">確認</v-btn>
+                <v-btn color="blue darken-1" text :disabled="isUploading" @click="handleCloseEdit">取消</v-btn>
+                <v-btn color="green darken-1" text :disabled="isUploading" :loading="isUploading" @click="handleConfirmEdit">確認</v-btn>
             </v-card-actions>
         </v-card>
 </template>
 <script lang="js">
 //TODO addressList switch should have group
 import Vue from "vue";
+import BaseRequest from "@/static/BaseRequest";
 export default{
     props: {
         title: {
@@ -119,16 +135,41 @@ export default{
             }
         },
     },
+    computed: {
+        isUploading(){
+            return this.iconUploading || this.licenseUploading
+        }
+    },
     methods: {
+        uploadCoachFile(coachID, file){
+            return BaseRequest.uploadCoachFile(coachID, file)
+        },
+        onIconUploading(status){
+            this.iconUploading = status
+        },
+        onLicenseUploading(status){
+            this.licenseUploading = status
+        },
+        resetPendingFiles(){
+            this.pendingIconFiles = []
+            this.pendingLicenseFiles = []
+            this.iconUploading = false
+            this.licenseUploading = false
+        },
         handleCloseEdit(){
+            this.resetPendingFiles()
             this.$emit("close")
         },
         handleConfirmEdit(){
+            var pendingFiles = {
+                iconFiles: this.pendingIconFiles.slice(),
+                licenseFiles: this.pendingLicenseFiles.slice()
+            }
             var password = this.password == null ? "" : String(this.password)
             var confirmPassword = this.confirmPassword == null ? "" : String(this.confirmPassword)
             if(password == "" && confirmPassword == ""){
                 this.passwordError = ""
-                this.$emit("confirm")
+                this.$emit("confirm", pendingFiles)
                 return
             }
             if(password == "" || password != confirmPassword){
@@ -137,7 +178,7 @@ export default{
             }
             this.passwordError = ""
             this.item.password = password
-            this.$emit("confirm")
+            this.$emit("confirm", pendingFiles)
         }
     },
     watch: {
@@ -145,6 +186,7 @@ export default{
             this.password = ""
             this.confirmPassword = ""
             this.passwordError = ""
+            this.resetPendingFiles()
         }
     },
     data(){
@@ -153,6 +195,10 @@ export default{
             confirmPassword: "",
             passwordError: "",
             isSetPassword: false,
+            pendingIconFiles: [],
+            pendingLicenseFiles: [],
+            iconUploading: false,
+            licenseUploading: false,
             languageList: [
                 { name: "廣東話", code: "ZH" },
                 { name: "普通話", code: "CN" },

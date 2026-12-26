@@ -52,6 +52,7 @@ export default{
                 username: null,
                 phone: null,
                 hkid: null,
+                hkidUrl: null,
                 address: null,
             }
         },

@@ -81,7 +81,10 @@ export default{
         },
         handleEdit(item){
             this.editDialogVisible = true
-            this.editedItem = Object.assign({}, item)
+            this.editedItem = Object.assign({}, item, {
+                price: this.showStripePrice(item.price),
+                licenseUrl: Array.isArray(item.licenseUrl) ? item.licenseUrl.slice() : []
+            })
         },
         formatLicenseUrl(licenseUrl){
             if(!Array.isArray(licenseUrl))
@@ -95,11 +98,14 @@ export default{
         async handleConfirmEdit(file){
             try{
                 this.checkCoachValid(this.editedItem)
+                var payload = Object.assign({}, this.editedItem, {
+                    licenseUrl: Array.isArray(this.editedItem.licenseUrl) ? this.editedItem.licenseUrl.slice() : []
+                })
                 this.editDialogVisible = false
-                if(this.editedItem.price != null && this.editedItem.price !== "")
-                    this.editedItem.price = this.editedItem.price * 100
+                if(payload.price != null && payload.price !== "")
+                    payload.price = Math.round(Number(payload.price) * 100)
                 this.$nuxt.$loading.start()
-                var res = await BaseRequest.updateCoach(this.editedItem)
+                var res = await BaseRequest.updateCoach(payload)
                 await this.init()
                 this.successAlert("更新成功")
             }catch(e){
@@ -147,18 +153,58 @@ export default{
             this.newDialogVisible = false
             this.newItem = this.newEmptyCoach()
         },
-        async handleConfirmNew(file){
+        async uploadPendingCoachFiles(coachID, currentIconUrl, currentLicenseUrl, pendingFiles){
+            var iconFiles = pendingFiles != null && Array.isArray(pendingFiles.iconFiles) ? pendingFiles.iconFiles : []
+            var licenseFiles = pendingFiles != null && Array.isArray(pendingFiles.licenseFiles) ? pendingFiles.licenseFiles : []
+            if(iconFiles.length === 0 && licenseFiles.length === 0)
+                return false
+
+            var nextIconUrl = typeof currentIconUrl === "string" ? currentIconUrl : ""
+            var nextLicenseUrl = Array.isArray(currentLicenseUrl) ? currentLicenseUrl.slice() : []
+
+            if(iconFiles.length > 0){
+                var iconFileKey = await BaseRequest.uploadCoachFile(coachID, iconFiles[0])
+                if(typeof iconFileKey === "string" && iconFileKey !== "")
+                    nextIconUrl = iconFileKey
+            }
+            for(var i = 0; i < licenseFiles.length; i++){
+                var licenseFileKey = await BaseRequest.uploadCoachFile(coachID, licenseFiles[i])
+                if(typeof licenseFileKey === "string" && licenseFileKey !== "")
+                    nextLicenseUrl.push(licenseFileKey)
+            }
+            await BaseRequest.updateCoach({
+                ID: coachID,
+                iconUrl: nextIconUrl,
+                licenseUrl: nextLicenseUrl
+            })
+            return true
+        },
+        async handleConfirmNew(pendingFiles){
+            var createdID = null
             try{
                 this.checkCoachValid(this.newItem)
+                var payload = Object.assign({}, this.newItem, {
+                    iconUrl: typeof this.newItem.iconUrl === "string" ? this.newItem.iconUrl : "",
+                    licenseUrl: Array.isArray(this.newItem.licenseUrl) ? this.newItem.licenseUrl.slice() : []
+                })
                 this.newDialogVisible = false
-                if(this.newItem.price != null && this.newItem.price !== "")
-                    this.newItem.price = this.newItem.price * 100
+                if(payload.price != null && payload.price !== "")
+                    payload.price = Math.round(Number(payload.price) * 100)
                 this.$nuxt.$loading.start()
-                var res = await BaseRequest.addCoach(this.newItem)
+                var res = await BaseRequest.addCoach(payload)
+                createdID = res != null ? res.ID : null
+                if(createdID != null && createdID !== ""){
+                    await this.uploadPendingCoachFiles(createdID, payload.iconUrl, payload.licenseUrl, pendingFiles)
+                }
                 await this.init()
                 this.successAlert("創建成功")
             }catch(e){
-                this.alertCoachError(e)
+                if(createdID != null && createdID !== ""){
+                    var uploadErr = e instanceof RequestError ? e.message : (e instanceof Error ? e.message : "上傳失敗")
+                    this.alert("師傅已創建，但圖片上傳失敗", uploadErr + "（請於編輯頁面重新上傳圖片）")
+                }else{
+                    this.alertCoachError(e)
+                }
             }finally{
                 this.newDialogVisible = false
                 await this.init()

@@ -122,6 +122,33 @@ class BaseRequest {
             return data.path
         return data
     }
+    static async uploadCoachFile(coachID, file){
+        var formData = new FormData()
+        formData.append("coachID", coachID)
+        formData.append("file", file)
+        var res = await axios.post(serverUrl + "/admin/upload/coach", formData)
+        var data = BaseRequest.result(res)
+        if(data != null && data.fileKey != null)
+            return data.fileKey
+        return data
+    }
+    static async uploadUserFile(userID, file){
+        var formData = new FormData()
+        formData.append("userID", userID)
+        formData.append("file", file)
+        var res = await axios.post(serverUrl + "/admin/upload/user", formData)
+        var data = BaseRequest.result(res)
+        if(data != null && data.fileKey != null)
+            return data.fileKey
+        return data
+    }
+    static async getFileUrl(fileKey){
+        var res = await axios.post(serverUrl + "/admin/file", { fileKey: fileKey })
+        var data = BaseRequest.result(res)
+        if(data != null && data.url != null)
+            return data.url
+        return ""
+    }
 }
 
 BaseRequest.areaAllKey = "BaseRequest_areaAll"
