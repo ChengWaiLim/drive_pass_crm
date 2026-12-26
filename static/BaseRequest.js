@@ -1,9 +1,12 @@
 import axios from "axios";
 import store from "@/store/index.js"
 import Cookies from 'js-cookie'
+import Swal from 'sweetalert2'
 import RequestError from "@/static/RequestError"
 
 var serverUrl = store().state.serverUrl
+var isHandlingAuthError = false
+var AUTH_ERROR_CODES = new Set(["0070", "0079", "0080"])
 axios.defaults.headers = {
     "Api-Key": "4BiuoxcKJ0iiK0zfXbtXzILlvHCTKrgW"
 }
@@ -17,10 +20,70 @@ axios.interceptors.request.use(function(config){
         delete config.headers["Authorization"]
     return config
 })
+axios.interceptors.response.use(
+    function(response){
+        return response
+    },
+    function(error){
+        var data = error != null && error.response != null ? error.response.data : null
+        if(data != null && BaseRequest.isAuthErrorCode(data.code)){
+            var authError = new RequestError(String(data.code), data.status, data.message)
+            BaseRequest.handleAuthError(authError)
+            return Promise.reject(authError)
+        }
+        return Promise.reject(error)
+    }
+)
 class BaseRequest {
+    static isAuthErrorCode(code){
+        return code != null && AUTH_ERROR_CODES.has(String(code))
+    }
+    static clearCookies(){
+        var allCookies = Cookies.get() || {}
+        var cookieNames = new Set(Object.keys(allCookies).concat(["admin-token"]))
+        cookieNames.forEach(function(name){
+            Cookies.remove(name)
+            Cookies.remove(name, { path: "/" })
+            Cookies.remove(name, { path: "/drive-pass-crm" })
+        })
+    }
+    static handleAuthError(error){
+        error.isAuthError = true
+        BaseRequest.clearCookies()
+        BaseRequest.clearLocalStorage()
+        if(isHandlingAuthError || typeof window === "undefined")
+            return
+        isHandlingAuthError = true
+        if(window.$nuxt && window.$nuxt.$loading && typeof window.$nuxt.$loading.finish === "function"){
+            window.$nuxt.$loading.finish()
+        }
+        var title = error.message || "權限錯誤或登入已失效"
+        Swal.fire({
+            icon: "error",
+            title: title,
+            text: "請重新登入",
+            confirmButtonText: "返回登入",
+            allowOutsideClick: false,
+            allowEscapeKey: false
+        }).then(function(){
+            if(window.$nuxt && window.$nuxt.$router && window.$nuxt.$route){
+                if(window.$nuxt.$route.path !== "/"){
+                    window.$nuxt.$router.push("/").catch(function(){})
+                }
+            }else if(window.location){
+                window.location.href = "/drive-pass-crm/"
+            }
+        }).finally(function(){
+            isHandlingAuthError = false
+        })
+    }
     static result(res){
-        if(res.data.code != 0)
-            throw new RequestError(res.data.code, res.data.status, res.data.message)
+        if(res.data.code != 0){
+            var error = new RequestError(res.data.code, res.data.status, res.data.message)
+            if(BaseRequest.isAuthErrorCode(res.data.code))
+                BaseRequest.handleAuthError(error)
+            throw error
+        }
         return res.data.data
     }
     static async login(account, password) {

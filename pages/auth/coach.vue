@@ -83,8 +83,39 @@ export default{
             this.editDialogVisible = true
             this.editedItem = Object.assign({}, item, {
                 price: this.showStripePrice(item.price),
-                licenseUrl: Array.isArray(item.licenseUrl) ? item.licenseUrl.slice() : []
+                license: Array.isArray(item.license) ? item.license.slice() : [],
+                area: Array.isArray(item.area) ? item.area.slice() : [],
+                examAddress: Array.isArray(item.examAddress) ? item.examAddress.slice() : [],
+                licenseUrl: Array.isArray(item.licenseUrl) ? item.licenseUrl.slice() : [],
+                intro: item.intro != null && item.intro !== "" ? item.intro : null,
+                iconUrl: item.iconUrl != null && item.iconUrl !== "" ? item.iconUrl : null,
+                isEnable: Boolean(item.isEnable),
+                password: null
             })
+        },
+        buildCoachPayload(coach, includeID, includePassword){
+            var intro = typeof coach.intro === "string" && coach.intro !== "" ? coach.intro : null
+            var iconUrl = typeof coach.iconUrl === "string" && coach.iconUrl !== "" ? coach.iconUrl : null
+            var payload = {
+                coachName: coach.coachName != null && String(coach.coachName).trim() !== "" ? String(coach.coachName).trim() : null,
+                phone: coach.phone != null && String(coach.phone).trim() !== "" ? String(coach.phone).trim() : null,
+                license: Array.isArray(coach.license) ? coach.license.slice() : [],
+                area: Array.isArray(coach.area) ? coach.area.slice() : [],
+                examAddress: Array.isArray(coach.examAddress) ? coach.examAddress.slice() : [],
+                language: coach.language != null && String(coach.language) !== "" ? String(coach.language) : null,
+                price: coach.price != null && coach.price !== "" ? Math.round(Number(coach.price) * 100) : null,
+                intro: intro,
+                iconUrl: iconUrl,
+                licenseUrl: Array.isArray(coach.licenseUrl)
+                    ? coach.licenseUrl.filter(k => typeof k === "string" && k !== "")
+                    : [],
+                isEnable: Boolean(coach.isEnable),
+            }
+            if(includeID)
+                payload.ID = coach.ID
+            if(includePassword)
+                payload.password = String(coach.password)
+            return payload
         },
         formatLicenseUrl(licenseUrl){
             if(!Array.isArray(licenseUrl))
@@ -95,17 +126,14 @@ export default{
             this.editedItem = {}
             this.editDialogVisible = false
         },
-        async handleConfirmEdit(file){
+        async handleConfirmEdit(options){
             try{
-                this.checkCoachValid(this.editedItem)
-                var payload = Object.assign({}, this.editedItem, {
-                    licenseUrl: Array.isArray(this.editedItem.licenseUrl) ? this.editedItem.licenseUrl.slice() : []
-                })
+                var shouldSetPassword = Boolean(options && options.isSetPassword)
+                this.checkCoachValid(this.editedItem, shouldSetPassword)
+                var payload = this.buildCoachPayload(this.editedItem, true, shouldSetPassword)
                 this.editDialogVisible = false
-                if(payload.price != null && payload.price !== "")
-                    payload.price = Math.round(Number(payload.price) * 100)
                 this.$nuxt.$loading.start()
-                var res = await BaseRequest.updateCoach(payload)
+                await BaseRequest.updateCoach(payload)
                 await this.init()
                 this.successAlert("更新成功")
             }catch(e){
@@ -125,12 +153,12 @@ export default{
             var code = error instanceof Error ? error.message : error
             this.alert(CoachError.text(code))
         },
-        checkCoachValid(coach){
+        checkCoachValid(coach, requirePassword){
             if(!Array.isArray(coach.licenseUrl))
                 coach.licenseUrl = []
             if(coach.coachName == null || String(coach.coachName).trim() == "")
                 throw new Error(CoachError.COACH_NAME_INVALID)
-            else if(coach.isSetPassword && (coach.password == null || String(coach.password).length < 6))
+            else if(requirePassword && (coach.password == null || String(coach.password).length < 6))
                 throw new Error(CoachError.PASSWORD_INVALID)
             else if(coach.phone == null || coach.phone === "" || isNaN(coach.phone) || Number(coach.phone) <= 0)
                 throw new Error(CoachError.PHONE_INVALID)
@@ -159,7 +187,7 @@ export default{
             if(iconFiles.length === 0 && licenseFiles.length === 0)
                 return false
 
-            var nextIconUrl = typeof currentIconUrl === "string" ? currentIconUrl : ""
+            var nextIconUrl = typeof currentIconUrl === "string" && currentIconUrl !== "" ? currentIconUrl : null
             var nextLicenseUrl = Array.isArray(currentLicenseUrl) ? currentLicenseUrl.slice() : []
 
             if(iconFiles.length > 0){
@@ -182,14 +210,9 @@ export default{
         async handleConfirmNew(pendingFiles){
             var createdID = null
             try{
-                this.checkCoachValid(this.newItem)
-                var payload = Object.assign({}, this.newItem, {
-                    iconUrl: typeof this.newItem.iconUrl === "string" ? this.newItem.iconUrl : "",
-                    licenseUrl: Array.isArray(this.newItem.licenseUrl) ? this.newItem.licenseUrl.slice() : []
-                })
+                this.checkCoachValid(this.newItem, true)
+                var payload = this.buildCoachPayload(this.newItem, false, true)
                 this.newDialogVisible = false
-                if(payload.price != null && payload.price !== "")
-                    payload.price = Math.round(Number(payload.price) * 100)
                 this.$nuxt.$loading.start()
                 var res = await BaseRequest.addCoach(payload)
                 createdID = res != null ? res.ID : null
@@ -199,6 +222,8 @@ export default{
                 await this.init()
                 this.successAlert("創建成功")
             }catch(e){
+                if(e instanceof RequestError && e.isAuthError)
+                    return
                 if(createdID != null && createdID !== ""){
                     var uploadErr = e instanceof RequestError ? e.message : (e instanceof Error ? e.message : "上傳失敗")
                     this.alert("師傅已創建，但圖片上傳失敗", uploadErr + "（請於編輯頁面重新上傳圖片）")

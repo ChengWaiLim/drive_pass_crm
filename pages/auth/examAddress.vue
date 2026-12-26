@@ -9,7 +9,7 @@
         </v-list-item-content>
         <v-btn color="primary" @click="handleNew">創建考試地址</v-btn>
     </v-list-item>
-    <v-data-table :headers="headers" :items="examAddress" item-key="addressCode" :search="search" :custom-filter="customSearch" dense>
+    <v-data-table :headers="headers" :items="examAddress" item-key="ID" :search="search" :custom-filter="customSearch" dense>
         <template v-slot:top>
             <v-text-field v-model="search" label="Search" class="mx-4"></v-text-field>
         </template>

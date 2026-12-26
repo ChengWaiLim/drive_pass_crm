@@ -64,11 +64,11 @@
                         <v-switch v-model="item.isEnable" hide-details label="啟用"></v-switch>
                     </v-col>
                     <v-col v-if="!isCreateMode" cols="6">
-                        <v-switch v-model="item.isSetPassword" hide-details label="設定密碼"></v-switch>
+                        <v-switch v-model="isSetPassword" hide-details label="設定密碼"></v-switch>
                     </v-col>
                 </v-row>
                 <v-divider class="mt-4 mb-4"/>
-                <v-form v-if="item.isSetPassword || isCreateMode" ref="form" lazy-validation>
+                <v-form v-if="isSetPassword || isCreateMode" ref="form" lazy-validation>
                     <div class="text-subtitle-1 mb-2">設定密碼</div>
                     <v-row>
                         <v-col cols="6">
@@ -156,23 +156,36 @@ export default{
             this.iconUploading = false
             this.licenseUploading = false
         },
+        resetPasswordFields(){
+            this.password = ""
+            this.confirmPassword = ""
+            this.passwordError = ""
+            this.isSetPassword = false
+        },
         handleCloseEdit(){
             this.resetPendingFiles()
+            this.resetPasswordFields()
             this.$emit("close")
         },
         handleConfirmEdit(){
             var pendingFiles = {
                 iconFiles: this.pendingIconFiles.slice(),
-                licenseFiles: this.pendingLicenseFiles.slice()
+                licenseFiles: this.pendingLicenseFiles.slice(),
+                isSetPassword: this.isSetPassword
             }
-            var password = this.password == null ? "" : String(this.password)
-            var confirmPassword = this.confirmPassword == null ? "" : String(this.confirmPassword)
-            if(password == "" && confirmPassword == ""){
+            var shouldSetPassword = this.isCreateMode || this.isSetPassword
+            if(!shouldSetPassword){
                 this.passwordError = ""
                 this.$emit("confirm", pendingFiles)
                 return
             }
-            if(password == "" || password != confirmPassword){
+            var password = this.password == null ? "" : String(this.password)
+            var confirmPassword = this.confirmPassword == null ? "" : String(this.confirmPassword)
+            if(password.length < 6){
+                this.passwordError = "密碼至少需要6個字元"
+                return
+            }
+            if(password != confirmPassword){
                 this.passwordError = "密碼不一致"
                 return
             }
@@ -183,9 +196,7 @@ export default{
     },
     watch: {
         item(){
-            this.password = ""
-            this.confirmPassword = ""
-            this.passwordError = ""
+            this.resetPasswordFields()
             this.resetPendingFiles()
         }
     },

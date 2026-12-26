@@ -8,6 +8,7 @@ class RequestError extends Error {
         this.messageZh = messageZh
         this.messageCn = message != null ? message.message_cn : null
         this.messageEn = message != null ? message.message_en : null
+        this.isAuthError = false
         Object.setPrototypeOf(this, RequestError.prototype)
     }
 }

@@ -21,6 +21,7 @@ export default{
         },
         newEmptyCoach(){
             return {
+                ID: null,
                 coachName: null,
                 password: null,
                 phone: null,
@@ -49,15 +50,19 @@ export default{
         },
         newEmptyUser(){
             return {
+                ID: null,
                 username: null,
                 phone: null,
+                email: null,
+                password: null,
                 hkid: null,
                 hkidUrl: null,
-                address: null,
+                createdDate: null,
             }
         },
         newEmptyExamAddress(){
             return {
+                ID: null,
                 addressCode: null,
                 district_zh: null,
                 district_cn: null,
@@ -66,6 +71,7 @@ export default{
                 address_cn: null,
                 address_en: null,
                 isEnable: false,
+                createdDate: null,
             }
         },
         languageCodeToName(code){
@@ -98,14 +104,21 @@ export default{
         },
         isCurrentTokenValid(){
             var token = Cookies.get("admin-token")
-            if(token == null || token == "null")
+            if(token == null || token == "" || token == "null")
                 return false
-            var decoded = jwt.verify(token, this.$store.state.jwtSecret)
-            return moment(decoded.expiryDate).isAfter(moment())
+            try{
+                var decoded = jwt.verify(token, this.$store.state.jwtSecret)
+                return moment(decoded.expiryDate).isAfter(moment())
+            }catch(e){
+                return false
+            }
         },
         alert(title, content, icon, callback = function() {}) {
-            if(title instanceof RequestError)
+            if(title instanceof RequestError){
+                if(title.isAuthError)
+                    return
                 title = title.message
+            }
             Swal.fire({
                 icon: icon != null ? icon : 'error',
                 title: title,

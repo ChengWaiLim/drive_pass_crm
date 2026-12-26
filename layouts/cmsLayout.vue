@@ -40,7 +40,7 @@ export default{
     },
     methods: {
         handleLogout(){
-            Cookies.set("admin-token", null)
+            BaseRequest.clearCookies()
             BaseRequest.clearLocalStorage()
             this.$router.push("/")
         }
