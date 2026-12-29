@@ -3,8 +3,8 @@ module.exports = {
   mode: "spa",
   loading: '~/components/LoadingComponent.vue',
   head: {
-    titleTemplate: 'Drive Pass CRM',
-    title: 'Drive Pass CRM',
+    titleTemplate: '學車啦 · Drive Up CRM',
+    title: '學車啦 · Drive Up CRM',
     htmlAttrs: {
       lang: 'en'
     },
@@ -30,7 +30,17 @@ module.exports = {
     '@nuxtjs/vuetify',
   ],
   modules: [],
-  vuetify: {},
+  vuetify: {
+    theme: {
+      themes: {
+        light: {
+          primary: '#0072BB',
+          secondary: '#01A1A1',
+          accent: '#01A1A1',
+        },
+      },
+    },
+  },
   build: {
     
   },

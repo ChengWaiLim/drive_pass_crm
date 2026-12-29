@@ -2,7 +2,11 @@
   <div id="background">
     <div class="base-row">
       <div class="container-left center-item">
-        <img src="~@/assets/company_logo.png" class="logo mt-4"/>
+        <div class="brand-header mt-6">
+          <img src="~@/assets/company_logo.png" class="logo" alt="學車啦 Drive Up" />
+          <div class="brand-title mt-3">學車啦</div>
+          <div class="brand-subtitle">Drive Up CRM</div>
+        </div>
         <h1 v-if="testingTitle != null && testingTitle.length > 0">{{testingTitle}}</h1>
         <div class="login-container-box">
           <p class="title main-color">登入</p>
@@ -73,14 +77,32 @@ export default {
     .container-left
       height: 100%
       width: 40%
-      .logo
-        width: 60%
+      background: #F4F5FA
+      .brand-header
+        display: flex
+        flex-direction: column
+        align-items: center
+        .logo
+          width: 84px
+          height: 84px
+          border-radius: 20px
+          box-shadow: 0 8px 24px rgba(0, 114, 187, 0.22)
+        .brand-title
+          font-size: 1rem
+          font-weight: 700
+          color: #1C1C1E
+          letter-spacing: 0.06em
+        .brand-subtitle
+          font-size: 0.5rem
+          font-weight: 500
+          color: #0072BB
       .login-container-box
-        width: 60%
+        width: 68%
+        background: #FFFFFF
         position: relative
         animation: login-container-box-animation 2s ease
-        border-radius: 32px
-        box-shadow: 0px 11px 35px 2px rgba(0, 0, 0, 0.14)
+        border-radius: 24px
+        box-shadow: 0px 11px 35px 2px rgba(0, 0, 0, 0.1)
         display: flex
         flex-direction: column
         align-items: center
@@ -88,13 +110,17 @@ export default {
         padding-bottom: 2em
         .title
           font-size: .7rem !important
+          font-weight: 700
         .login-input-div
-          width: 76%
+          width: 78%
           display: flex
           flex-direction: column
           justify-content: center
         .login-button
           font-size: .5rem
+          border-radius: 10px
+          padding: 0 2em !important
+          background: linear-gradient(135deg, #0072BB 0%, #01A1A1 100%) !important
     .container-right
       height: 100%
       width: 60%

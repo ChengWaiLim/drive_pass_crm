@@ -3,8 +3,12 @@
     <div class="cms-container">
       <v-navigation-drawer permanent width="260px" color="#1e1e1e" class="cms-drawer">
         <div class="drawer-inner d-flex flex-column fill-height">
-          <div class="header-container pa-5 d-flex align-center justify-center">
-            <img src="~@/assets/company_logo.png" class="logo" alt="Drive Pass CRM" />
+          <div class="header-container pa-5 d-flex align-center">
+            <img src="~@/assets/company_logo.png" class="logo" alt="學車啦 Drive Up CRM" />
+            <div class="brand-text ml-3">
+              <div class="brand-title">學車啦</div>
+              <div class="brand-subtitle">Drive Up CRM</div>
+            </div>
           </div>
           <v-divider class="drawer-divider"></v-divider>
           <v-list dense nav class="px-3 pt-4 flex-grow-1">
@@ -27,7 +31,7 @@
             </v-list-item>
           </v-list>
           <div class="pa-4">
-            <v-btn block depressed color="#B8905D" dark @click="handleLogout">
+            <v-btn block depressed class="logout-btn" dark @click="handleLogout">
               <v-icon left small>mdi-logout</v-icon>
               登出
             </v-btn>
@@ -94,11 +98,26 @@ export default {
   min-height: 100vh
   overflow-x: hidden
 .header-container
-  background: #FFFFFF
+  background: linear-gradient(135deg, #0072BB 0%, #01A1A1 100%)
 .logo
-  width: 72%
-  max-height: 60px
-  object-fit: contain
+  width: 44px
+  height: 44px
+  border-radius: 10px
+  object-fit: cover
+  background: #FFFFFF
+  padding: 2px
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18)
+.brand-text
+  line-height: 1.2
+.brand-title
+  color: #FFFFFF
+  font-size: 1.05rem
+  font-weight: 700
+  letter-spacing: 0.04em
+.brand-subtitle
+  color: rgba(255, 255, 255, 0.85)
+  font-size: 0.72rem
+  font-weight: 500
 .drawer-divider
   border-color: rgba(255, 255, 255, 0.12) !important
 .nav-item
@@ -109,7 +128,9 @@ export default {
   font-size: 0.92rem
   font-weight: 500
 .nav-item-active
-  background-color: rgba(184, 144, 93, 0.22) !important
+  background-color: rgba(0, 114, 187, 0.28) !important
   .v-icon, .nav-title
-    color: #E3C18D !important
+    color: #5EC9D6 !important
+.logout-btn
+  background: linear-gradient(135deg, #0072BB 0%, #01A1A1 100%) !important
 </style>
