@@ -15,7 +15,8 @@ module.exports = {
       { name: 'format-detection', content: 'telephone=no' }
     ],
     link: [
-      { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
+      { rel: 'icon', type: 'image/png', href: '/drive-pass-crm/favicon.png' },
+      { rel: 'shortcut icon', type: 'image/x-icon', href: '/drive-pass-crm/favicon.ico' }
     ],
   },
   router: {

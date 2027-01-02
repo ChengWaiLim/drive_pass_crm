@@ -212,6 +212,26 @@ class BaseRequest {
             return data.url
         return ""
     }
+    static async getOrderAll(){
+        var res = await axios.get(serverUrl + "/admin/order/", {})
+        return BaseRequest.result(res)
+    }
+    static async getOrder(orderID){
+        var res = await axios.get(serverUrl + "/admin/order/" + orderID, {})
+        return BaseRequest.result(res)
+    }
+    static async createOrder(order){
+        var res = await axios.post(serverUrl + "/admin/order", order)
+        return BaseRequest.result(res)
+    }
+    static async updateOrder(order){
+        var res = await axios.put(serverUrl + "/admin/order", order)
+        return BaseRequest.result(res)
+    }
+    static async deleteOrder(ID){
+        var res = await axios.delete(serverUrl + "/admin/order", { data: { ID: ID } })
+        return BaseRequest.result(res)
+    }
 }
 
 BaseRequest.areaAllKey = "BaseRequest_areaAll"

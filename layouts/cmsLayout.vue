@@ -72,6 +72,7 @@ export default {
   data() {
     return {
       items: [
+        { title: '訂單管理', icon: 'mdi-clipboard-list', route: "/auth/order" },
         { title: '師傅管理', icon: 'mdi-school', route: "/auth/coach" },
         { title: '會員管理', icon: 'mdi-account-group', route: "/auth/user" },
         { title: '牌照管理', icon: 'mdi-certificate', route: "/auth/license" },
