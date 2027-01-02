@@ -24,7 +24,7 @@
             學員資料
           </div>
           <v-row dense>
-            <v-col cols="12" sm="4">
+            <v-col cols="12" sm="6">
               <v-text-field
                 v-model="item.studentName"
                 label="學員姓名 *"
@@ -33,7 +33,7 @@
                 :rules="[v => !!v || '請輸入學員姓名']"
               ></v-text-field>
             </v-col>
-            <v-col cols="12" sm="4">
+            <v-col cols="12" sm="6">
               <v-text-field
                 v-model="item.studentPhone"
                 label="電話號碼 (8位) *"
@@ -41,14 +41,6 @@
                 dense
                 maxlength="8"
                 :rules="[v => /^\d{8}$/.test(String(v || '').trim()) || '請輸入 8 位數字電話']"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" sm="4">
-              <v-text-field
-                v-model="item.user_id"
-                label="會員 ID"
-                outlined
-                dense
               ></v-text-field>
             </v-col>
           </v-row>
@@ -72,19 +64,6 @@
                 item-text="name_zh"
                 item-value="ID"
                 @change="onLicenseChange"
-              ></v-select>
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-select
-                v-model="item.areaId"
-                label="地區"
-                outlined
-                dense
-                clearable
-                :items="areaList"
-                item-text="name_zh"
-                item-value="ID"
-                @change="onAreaChange"
               ></v-select>
             </v-col>
             <v-col cols="12" sm="6">
@@ -261,18 +240,21 @@ export default {
         { text: "英語", value: "英語" },
       ],
       statusOptions: [
-        { text: "新訂單 (12)", value: "12" },
-        { text: "待聯絡學員 (1)", value: "1" },
-        { text: "師傅已接單 (2)", value: "2" },
-        { text: "師傅已拒絕 (3)", value: "3" },
-        { text: "處理中 (6)", value: "6" },
-        { text: "客服已確認 (7)", value: "7" },
-        { text: "已取消 (9)", value: "9" },
-        { text: "申請轉師傅 (15)", value: "15" },
+        { text: "新訂單", value: "NEW" },
+        { text: "待聯絡學員", value: "CALL_STUDENT" },
+        { text: "師傅已接單", value: "COACH_ACCEPTED" },
+        { text: "師傅已拒絕", value: "COACH_REJECTED" },
+        { text: "處理中", value: "WAITING_PROCESS" },
+        { text: "客服已確認", value: "CS_CONFIRMED" },
+        { text: "已取消", value: "CANCELLED" },
+        { text: "申請轉師傅", value: "CHANGING_COACH" },
+        { text: "已完成", value: "COMPLETED" },
       ],
       paymentStatusOptions: [
-        { text: "未付款 (0)", value: "0" },
-        { text: "已付款 (2)", value: "2" },
+        { text: "未付款", value: "UNPAID" },
+        { text: "處理中", value: "PENDING" },
+        { text: "已付款", value: "PAID" },
+        { text: "已退款", value: "REFUNDED" },
       ],
     };
   },
@@ -294,10 +276,6 @@ export default {
       const found = this.licenseList.find((x) => x.ID === id);
       this.item.licenseName = found ? found.name_zh : "";
     },
-    onAreaChange(id) {
-      const found = this.areaList.find((x) => x.ID === id);
-      this.item.areaName = found ? found.name_zh : "";
-    },
     onExamAddressChange(id) {
       const found = this.examAddressList.find((x) => x.ID === id);
       this.item.examAddressName = found ? found.address_zh : "";
@@ -318,6 +296,6 @@ export default {
   font-weight: 700
   color: #0072BB
 .form-body
-  max-height: 70vh
+  max-height: 78vh
   overflow-y: auto
 </style>

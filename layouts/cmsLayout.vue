@@ -1,7 +1,13 @@
 <template>
   <v-app>
     <div class="cms-container">
-      <v-navigation-drawer permanent width="260px" color="#1e1e1e" class="cms-drawer">
+      <v-navigation-drawer
+        v-show="drawerOpen"
+        permanent
+        width="260px"
+        color="#1e1e1e"
+        class="cms-drawer"
+      >
         <div class="drawer-inner d-flex flex-column fill-height">
           <div class="header-container pa-5 d-flex align-center">
             <img src="~@/assets/company_logo.png" class="logo" alt="學車啦 Drive Up CRM" />
@@ -39,6 +45,12 @@
         </div>
       </v-navigation-drawer>
       <div class="inner-container">
+        <div class="top-bar d-flex align-center px-4">
+          <v-btn icon small @click="drawerOpen = !drawerOpen">
+            <v-icon color="#0072BB">{{ drawerOpen ? 'mdi-menu-open' : 'mdi-menu' }}</v-icon>
+          </v-btn>
+          <span class="ml-2 font-weight-bold top-bar-title">學車啦 · Drive Up CRM</span>
+        </div>
         <v-alert
           v-if="testingTitle != null && testingTitle.length > 0"
           type="warning"
@@ -71,6 +83,7 @@ export default {
   },
   data() {
     return {
+      drawerOpen: true,
       items: [
         { title: '訂單管理', icon: 'mdi-clipboard-list', route: "/auth/order" },
         { title: '師傅管理', icon: 'mdi-school', route: "/auth/coach" },
@@ -98,6 +111,13 @@ export default {
   min-width: 0
   min-height: 100vh
   overflow-x: hidden
+.top-bar
+  height: 48px
+  background: #FFFFFF
+  border-bottom: 1px solid #E3E8F0
+.top-bar-title
+  font-size: 0.92rem
+  color: #1C1C1E
 .header-container
   background: linear-gradient(135deg, #0072BB 0%, #01A1A1 100%)
 .logo

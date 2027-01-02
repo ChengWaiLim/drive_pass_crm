@@ -222,7 +222,7 @@
       </v-data-table>
     </v-card>
 
-    <v-dialog v-model="editDialogVisible" persistent scrollable max-width="920">
+    <v-dialog v-model="editDialogVisible" persistent scrollable max-width="1120">
       <coach-form
         title="修改師傅"
         :item="editedItem"
@@ -235,7 +235,7 @@
       />
     </v-dialog>
 
-    <v-dialog v-model="newDialogVisible" persistent scrollable max-width="920">
+    <v-dialog v-model="newDialogVisible" persistent scrollable max-width="1120">
       <coach-form
         title="創建師傅"
         :item="newItem"

@@ -41,8 +41,8 @@
           </v-chip>
         </template>
         <template v-slot:item.payment_status="{ item }">
-          <v-chip small :color="item.payment_status === '2' ? 'success' : 'warning'" text-color="white">
-            {{ item.payment_status === '2' ? '已付款' : '未付款' }}
+          <v-chip small :color="item.payment_status === 'PAID' ? 'success' : (item.payment_status === 'REFUNDED' ? 'grey' : 'warning')" text-color="white">
+            {{ paymentStatusLabel(item.payment_status) }}
           </v-chip>
         </template>
         <template v-slot:item.totalPaidToPlatform="{ item }">
@@ -59,7 +59,7 @@
       </v-data-table>
     </v-card>
 
-    <v-dialog v-model="dialog" max-width="820" persistent>
+    <v-dialog v-model="dialog" max-width="1120" persistent>
       <order-form
         v-if="dialog"
         :title="editingItem.ID ? '編輯訂單' : '新增訂單'"
@@ -92,8 +92,6 @@ function emptyOrder() {
     licenseName: "",
     examAddressId: "",
     examAddressName: "",
-    areaId: "",
-    areaName: "",
     examTime: "",
     teachingLanguage: "粵語",
     targetCoachId: null,
@@ -113,8 +111,8 @@ function emptyOrder() {
     optionalServiceLicence: 0,
     agencyServiceFee: 0,
     totalPaidToPlatform: 0,
-    status: "12",
-    payment_status: "0",
+    status: "NEW",
+    payment_status: "UNPAID",
     stripeSessionId: "",
     receiptNo: "",
     paidAt: "",
@@ -187,25 +185,43 @@ export default {
     },
     statusLabel(status) {
       const map = {
-        "1": "待聯絡學員",
-        "2": "師傅已接單",
-        "3": "師傅已拒絕",
-        "6": "處理中",
-        "7": "客服已確認",
-        "9": "已取消",
-        "12": "新訂單",
-        "15": "申請轉師傅",
+        NEW: "新訂單",
+        CALL_STUDENT: "待聯絡學員",
+        COACH_ACCEPTED: "師傅已接單",
+        COACH_REJECTED: "師傅已拒絕",
+        TIMEOUT: "逾時",
+        SYSTEM_CANCELLED: "系統取消",
+        WAITING_PROCESS: "處理中",
+        CS_CONFIRMED: "客服已確認",
+        REJECTED: "已拒絕",
+        CANCELLED: "已取消",
+        ACCEPTED_CANCELLED: "已接單取消",
+        CHANGING_COACH: "申請轉師傅",
+        COMPLETED: "已完成",
+      };
+      return map[String(status)] || String(status || "-");
+    },
+    paymentStatusLabel(status) {
+      const map = {
+        UNPAID: "未付款",
+        PENDING: "付款處理中",
+        PAID: "已付款",
+        REFUNDED: "已退款",
       };
       return map[String(status)] || String(status || "-");
     },
     statusColor(status) {
       const map = {
-        "2": "success",
-        "7": "success",
-        "9": "grey",
-        "3": "error",
-        "15": "deep-orange",
-        "12": "primary",
+        COACH_ACCEPTED: "success",
+        CS_CONFIRMED: "success",
+        COMPLETED: "teal",
+        CANCELLED: "grey",
+        SYSTEM_CANCELLED: "grey",
+        ACCEPTED_CANCELLED: "grey",
+        COACH_REJECTED: "error",
+        REJECTED: "error",
+        CHANGING_COACH: "deep-orange",
+        NEW: "primary",
       };
       return map[String(status)] || "blue-grey";
     },

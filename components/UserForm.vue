@@ -299,7 +299,7 @@ export default {
   background: #FFFFFF
 .form-body
   background: #F8FAFC
-  max-height: 70vh
+  max-height: 78vh
   overflow-y: auto
 .form-footer
   background: #FFFFFF

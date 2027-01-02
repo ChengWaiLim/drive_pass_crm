@@ -25,10 +25,10 @@
             </v-btn>
         </template>
     </v-data-table>
-    <v-dialog v-model="editDialogVisible" width="80%">
+    <v-dialog v-model="editDialogVisible" max-width="1120">
         <license-form title="修改牌照" :item="editedItem" @close="handleCloseEdit" @confirm="handleConfirmEdit"/>
     </v-dialog>
-    <v-dialog v-model="newDialogVisible" width="80%">
+    <v-dialog v-model="newDialogVisible" max-width="1120">
         <license-form title="創建牌照" :item="newItem" @close="handleCloseNew" @confirm="handleConfirmNew"/>
     </v-dialog>
 </v-card>
