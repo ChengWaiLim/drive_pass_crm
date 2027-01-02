@@ -147,12 +147,26 @@
               ></v-select>
             </v-col>
             <v-col cols="12" sm="4">
+              <v-select
+                v-model="selectedCoachId"
+                label="選擇指派師傅"
+                outlined
+                dense
+                clearable
+                :items="coachOptions"
+                item-text="label"
+                item-value="ID"
+                prepend-inner-icon="mdi-school"
+                @change="onCoachChange"
+              ></v-select>
+            </v-col>
+            <v-col cols="12" sm="4">
               <v-text-field v-model="item.assignedCoachName" label="指派師傅名稱" outlined dense></v-text-field>
             </v-col>
             <v-col cols="12" sm="4">
               <v-text-field v-model="item.assignedCoachPhone" label="指派師傅電話" outlined dense></v-text-field>
             </v-col>
-            <v-col cols="12" sm="4">
+            <v-col cols="12" sm="6">
               <v-text-field v-model="item.receiptNo" label="收據編號" outlined dense></v-text-field>
             </v-col>
             <v-col cols="12">
@@ -228,11 +242,13 @@ export default {
     licenseList: { type: Array, default: () => [] },
     areaList: { type: Array, default: () => [] },
     examAddressList: { type: Array, default: () => [] },
+    coachList: { type: Array, default: () => [] },
     submitting: { type: Boolean, default: false },
   },
   data() {
     return {
       formValid: true,
+      selectedCoachId: null,
       item: Object.assign({}, this.value),
       languageOptions: [
         { text: "廣東話", value: "粵語" },
@@ -262,16 +278,51 @@ export default {
     isCreateMode() {
       return !this.item.ID;
     },
+    coachOptions() {
+      return (this.coachList || [])
+        .filter((c) => c && !c.isDeleted)
+        .map((c) => ({
+          ID: c.ID,
+          coachName: c.coachName || "",
+          phone: c.phone || "",
+          label: c.phone ? `${c.coachName} (${c.phone})` : c.coachName,
+        }));
+    },
   },
   watch: {
     value: {
       deep: true,
       handler(val) {
         this.item = Object.assign({}, val);
+        this.syncSelectedCoach();
       },
     },
+    coachList() {
+      this.syncSelectedCoach();
+    },
+  },
+  mounted() {
+    this.syncSelectedCoach();
   },
   methods: {
+    syncSelectedCoach() {
+      const match = (this.coachList || []).find(
+        (c) =>
+          (this.item.assignedCoachPhone && c.phone === this.item.assignedCoachPhone) ||
+          (this.item.assignedCoachName && c.coachName === this.item.assignedCoachName)
+      );
+      this.selectedCoachId = match ? match.ID : null;
+    },
+    onCoachChange(id) {
+      const found = (this.coachList || []).find((c) => c.ID === id);
+      if (found) {
+        this.item.assignedCoachName = found.coachName || "";
+        this.item.assignedCoachPhone = found.phone || "";
+      } else {
+        this.item.assignedCoachName = "";
+        this.item.assignedCoachPhone = "";
+      }
+    },
     onLicenseChange(id) {
       const found = this.licenseList.find((x) => x.ID === id);
       this.item.licenseName = found ? found.name_zh : "";

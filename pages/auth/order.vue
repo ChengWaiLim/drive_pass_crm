@@ -67,6 +67,7 @@
         :license-list="licenseList"
         :area-list="areaList"
         :exam-address-list="examAddressList"
+        :coach-list="coachList"
         :submitting="submitting"
         @close="dialog = false"
         @submit="handleSubmit"
@@ -135,6 +136,7 @@ export default {
       licenseList: [],
       areaList: [],
       examAddressList: [],
+      coachList: [],
       editingItem: emptyOrder(),
       headers: [
         { text: "學員姓名", value: "studentName" },
@@ -167,16 +169,18 @@ export default {
     async loadAll() {
       this.loading = true;
       try {
-        const [orderRes, licenseRes, areaRes, examRes] = await Promise.all([
+        const [orderRes, licenseRes, areaRes, examRes, coachRes] = await Promise.all([
           BaseRequest.getOrderAll(),
           BaseRequest.getLicenseAll(),
           BaseRequest.getAreaAll(),
           BaseRequest.getExamAddressAll(),
+          BaseRequest.getCoachAll(),
         ]);
         this.orders = (orderRes && orderRes.Orders) || [];
         this.licenseList = (licenseRes && licenseRes.License) || [];
         this.areaList = (areaRes && areaRes.Area) || [];
         this.examAddressList = (examRes && examRes.ExamAddress) || [];
+        this.coachList = (coachRes && coachRes.Coach) || [];
       } catch (e) {
         this.alert(e);
       } finally {
