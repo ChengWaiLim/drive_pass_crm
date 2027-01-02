@@ -17,12 +17,8 @@
           dense
           class="mr-3 search-input"
         ></v-text-field>
-        <v-btn icon class="mr-2" :loading="loading" @click="loadAll">
+        <v-btn icon :loading="loading" @click="loadAll">
           <v-icon>mdi-refresh</v-icon>
-        </v-btn>
-        <v-btn depressed color="primary" @click="openCreate">
-          <v-icon left small>mdi-plus</v-icon>
-          新增訂單
         </v-btn>
       </v-card-title>
       <v-divider></v-divider>
@@ -62,7 +58,7 @@
     <v-dialog v-model="dialog" max-width="1120" persistent>
       <order-form
         v-if="dialog"
-        :title="editingItem.ID ? '編輯訂單' : '新增訂單'"
+        title="編輯訂單"
         :value="editingItem"
         :license-list="licenseList"
         :area-list="areaList"
@@ -229,24 +225,16 @@ export default {
       };
       return map[String(status)] || "blue-grey";
     },
-    openCreate() {
-      this.editingItem = emptyOrder();
-      this.dialog = true;
-    },
     openEdit(item) {
       this.editingItem = Object.assign(emptyOrder(), item);
       this.dialog = true;
     },
     async handleSubmit(payload) {
+      if (!payload.ID) return;
       this.submitting = true;
       try {
-        if (payload.ID) {
-          await BaseRequest.updateOrder(payload);
-          this.successAlert("訂單已更新");
-        } else {
-          await BaseRequest.createOrder(payload);
-          this.successAlert("訂單已建立");
-        }
+        await BaseRequest.updateOrder(payload);
+        this.successAlert("訂單已更新");
         this.dialog = false;
         await this.loadAll();
       } catch (e) {

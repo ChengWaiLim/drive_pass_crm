@@ -220,10 +220,6 @@ class BaseRequest {
         var res = await axios.get(serverUrl + "/admin/order/" + orderID, {})
         return BaseRequest.result(res)
     }
-    static async createOrder(order){
-        var res = await axios.post(serverUrl + "/admin/order", order)
-        return BaseRequest.result(res)
-    }
     static async updateOrder(order){
         var res = await axios.put(serverUrl + "/admin/order", order)
         return BaseRequest.result(res)
